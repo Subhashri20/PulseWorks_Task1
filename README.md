@@ -1,50 +1,38 @@
-# PulseWorks AI — Secure Enterprise Workspace
+# PulseWorks AI — Subha’s Workspace
 
-A responsive SaaS dashboard starter built with React, Vite, JavaScript, Tailwind CSS and Zod.
+A responsive multi-page workspace built with React, Vite, JavaScript, Tailwind CSS and Zod.
 
-## Included
-- Responsive application shell with top navigation and collapsible sidebar
-- Dynamic system banner showing live date/time and workspace status
-- Dashboard overview with task metrics, progress and task cards
-- Task creation form with strict Zod client-side validation
-- Search, status filtering, task completion and deletion
-- Demo data stored in browser localStorage
-- `.env.example` with safe placeholders for future integrations
+## Features
+- Working sidebar navigation: Tasks, Analytics and Settings
+- Tasks page: create, search, filter, complete and delete tasks
+- Analytics page: live task metrics, completion progress and an external productivity sample feed
+- Settings page: editable workspace name and notification preferences saved in browser localStorage
+- Responsive dashboard layout and live system banner
+- Task form validation with Zod
+
+## Safe external API integration
+The Analytics page reads up to five sample records from JSONPlaceholder using a fixed HTTPS endpoint and a read-only `GET` request. The request has an 8-second timeout, checks the HTTP status, verifies the response shape, limits and sanitizes displayed fields, and provides a retry/error state. No API key, secret, or user task data is sent to the external service. React renders the returned titles as text (not HTML).
+
+If you integrate a private API later, keep its secret on a backend server and call that backend from this frontend. Never put private API keys in `VITE_` environment variables because browser code is public.
 
 ## Run locally
 1. Install Node.js 18+.
-2. Extract the ZIP and open this folder in VS Code.
-3. In the terminal run:
+2. Extract the ZIP and open the project folder in VS Code.
+3. Open the VS Code terminal (`Ctrl + ~`) and run:
 
 ```bash
 npm install
-```
-
-4. Copy `.env.example` to `.env` (optional for this demo).
-5. Start the app:
-
-```bash
 npm run dev
 ```
 
-6. Open the local URL printed by Vite (usually http://localhost:5173).
+4. Open the local URL printed by Vite (usually http://localhost:5173).
 
 ## Production build
+
 ```bash
 npm run build
 npm run preview
 ```
 
-## Validation rules
-- Title: 3–80 characters
-- Description: up to 300 characters
-- Priority: Low, Medium or High
-- Status: To do, In progress or Done
-- Due date: required and cannot be in the past
-- Assignee: valid email address
-
 ## Notes
-This is a front-end starter/demo. Authentication, cloud storage, backend persistence,
-real-time collaboration and RAG document AI are planned integration points and are
-not represented as production-connected services. Do not place API secrets in Vite
-client-side environment variables; use a backend for secrets.
+This is a front-end learning/demo project. Tasks and settings are stored in this browser's localStorage. Authentication, server-side persistence, cloud attachments, real-time collaboration and RAG document AI are not connected yet.
