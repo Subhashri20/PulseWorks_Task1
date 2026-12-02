@@ -5,6 +5,7 @@ import SystemBanner from './components/SystemBanner'
 import TaskCard from './components/TaskCard'
 import TaskForm from './components/TaskForm'
 import { initialTasks } from './data/initialTasks'
+import { createTask as createTaskWithAttachment, deleteTask as deleteRemoteTask, getTasks, updateTask as updateRemoteTask } from './services/tasksApi'
 
 const loadTasks = () => {
   try { const saved = localStorage.getItem('pulseworks-tasks'); return saved ? JSON.parse(saved) : initialTasks }
@@ -103,21 +104,62 @@ export default function App() {
   const [filter, setFilter] = useState('All tasks')
   const [search, setSearch] = useState('')
   const [toast, setToast] = useState('')
+  const notify = message => { setToast(message); setTimeout(() => setToast(''), 2600) }
   useEffect(() => { localStorage.setItem('pulseworks-tasks', JSON.stringify(tasks)) }, [tasks])
+  useEffect(() => {
+    let active = true
+    getTasks().then(remoteTasks => {
+      if (!active) return
+      setTasks(current => {
+        const existingIds = new Set(current.map(task => String(task.id)))
+        const newTasks = remoteTasks
+          .filter(task => !existingIds.has(String(task.id)))
+          .map(task => ({
+            ...task,
+            initials: task.assignee.split('@')[0].split(/[._-]/).map(part => part[0]).join('').slice(0, 2).toUpperCase(),
+            color: 'violet'
+          }))
+        return [...newTasks, ...current]
+      })
+    }).catch(() => {
+      if (active) notify('Could not load saved tasks. Check that the backend is running.')
+    })
+    return () => { active = false }
+  }, [])
   const counts = useMemo(() => ({ total: tasks.length, progress: tasks.filter(t => t.status === 'In progress').length, done: tasks.filter(t => t.status === 'Done').length }), [tasks])
   const visibleTasks = tasks.filter(task => {
     const matchesSearch = `${task.title} ${task.description} ${task.assignee}`.toLowerCase().includes(search.toLowerCase())
     const matchesFilter = filter === 'All tasks' || task.status === filter
     return matchesSearch && matchesFilter
   })
-  const notify = message => { setToast(message); setTimeout(() => setToast(''), 2600) }
-  const createTask = data => {
+  const createTask = async (data, attachment) => {
     const initials = data.assignee.split('@')[0].split(/[._-]/).map(s => s[0]).join('').slice(0,2).toUpperCase()
-    setTasks(current => [{ ...data, id: Date.now(), initials, color: 'violet' }, ...current])
+    const task = attachment
+      ? await createTaskWithAttachment(data, attachment)
+      : { ...data, id: Date.now() }
+    setTasks(current => [ { ...task, initials, color: 'violet' }, ...current ])
     setShowForm(false); notify('Task created successfully')
   }
-  const toggleTask = id => setTasks(current => current.map(t => t.id === id ? { ...t, status: t.status === 'Done' ? 'To do' : 'Done' } : t))
-  const deleteTask = id => { setTasks(current => current.filter(t => t.id !== id)); notify('Task removed') }
+  const toggleTask = async id => {
+    const task = tasks.find(item => item.id === id)
+    if (!task) return
+    const status = task.status === 'Done' ? 'To do' : 'Done'
+    try {
+      if (typeof id === 'string') await updateRemoteTask(id, { status })
+      setTasks(current => current.map(item => item.id === id ? { ...item, status } : item))
+    } catch {
+      notify('Could not update the saved task.')
+    }
+  }
+  const deleteTask = async id => {
+    try {
+      if (typeof id === 'string') await deleteRemoteTask(id)
+      setTasks(current => current.filter(task => task.id !== id))
+      notify('Task removed')
+    } catch {
+      notify('Could not remove the saved task.')
+    }
+  }
   const pageTitle = page === 'tasks' ? 'Tasks' : page === 'analytics' ? 'Analytics' : 'Settings'
   return <div className="app-shell">
     <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} page={page} onNavigate={setPage}/>

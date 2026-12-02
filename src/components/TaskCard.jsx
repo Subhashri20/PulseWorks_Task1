@@ -13,6 +13,7 @@ export default function TaskCard({ task, onToggle, onDelete }) {
       <div className="task-main">
         <div className="task-title-row"><h3>{task.title}</h3><button className="more-button" title="Delete task" onClick={() => onDelete(task.id)}><MoreHorizontal size={18} /></button></div>
         {task.description && <p className="task-description">{task.description}</p>}
+        {task.attachmentUrl && <a className="task-attachment" href={task.attachmentUrl} target="_blank" rel="noreferrer"><img src={task.attachmentUrl} alt={`${task.title} attachment`} loading="lazy"/><span>View attachment</span></a>}
         <div className="task-meta">
           <span className={`priority-pill ${priorityClass[task.priority]}`}><i />{task.priority}</span>
           <span className={`status-pill ${statusClass[task.status]}`}>{task.status}</span>

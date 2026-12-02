@@ -12,6 +12,10 @@ export function notFoundHandler(_request, _response, next) {
 export function errorHandler(error, _request, response, next) {
   if (response.headersSent) return next(error)
 
+  if (error instanceof HttpError) {
+    if (error.status >= 500) console.error(error)
+    return response.status(error.status).json({ error: { message: error.message } })
+  }
   if (error.name === 'ZodError') {
     const details = error.issues.map(({ path, message }) => ({ field: path.join('.'), message }))
     return response.status(400).json({ error: { message: 'Invalid request data', details } })
@@ -19,6 +23,13 @@ export function errorHandler(error, _request, response, next) {
   if (error.name === 'ValidationError') {
     const details = Object.values(error.errors).map(({ path, message }) => ({ field: path, message }))
     return response.status(400).json({ error: { message: 'Validation failed', details } })
+  }
+  if (error.name === 'MulterError') {
+    const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400
+    const message = error.code === 'LIMIT_FILE_SIZE'
+      ? 'Attachment must be 5 MB or smaller'
+      : 'Invalid attachment upload'
+    return response.status(status).json({ error: { message } })
   }
   if (error.name === 'CastError' || error.name === 'SyntaxError' && error.status === 400) {
     return response.status(400).json({ error: { message: 'Invalid request data' } })

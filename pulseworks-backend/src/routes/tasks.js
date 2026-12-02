@@ -3,6 +3,7 @@ import mongoose from 'mongoose'
 import Task from '../models/Task.js'
 import asyncHandler from '../middleware/asyncHandler.js'
 import { HttpError } from '../middleware/errors.js'
+import { deleteTaskAttachment, logSuccessfulTaskAttachment, receiveTaskAttachment, uploadTaskAttachment } from '../uploads/taskAttachment.js'
 import { createTaskSchema, updateTaskSchema } from '../validation/schemas.js'
 
 const router = Router()
@@ -15,9 +16,26 @@ router.route('/')
     const tasks = await Task.find().sort({ createdAt: -1 }).limit(100)
     response.json({ data: tasks })
   }))
-  .post(asyncHandler(async (request, response) => {
+  .post(receiveTaskAttachment, asyncHandler(async (request, response) => {
     const input = createTaskSchema.parse(request.body)
-    const task = await Task.create(input)
+    const uploadedAttachment = request.file ? await uploadTaskAttachment(request.file) : null
+    let task
+    try {
+      task = await Task.create({
+        ...input,
+        ...(uploadedAttachment ? { attachmentUrl: uploadedAttachment.url } : {})
+      })
+    } catch (error) {
+      if (uploadedAttachment) {
+        try {
+          await deleteTaskAttachment(uploadedAttachment)
+        } catch (cleanupError) {
+          console.error('Failed to remove an orphaned Cloudinary task attachment:', cleanupError)
+        }
+      }
+      throw error
+    }
+    if (uploadedAttachment) logSuccessfulTaskAttachment(uploadedAttachment)
     response.status(201).json({ data: task })
   }))
 

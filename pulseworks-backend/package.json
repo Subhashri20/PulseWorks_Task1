@@ -6,14 +6,16 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js && node --check src/app.js && node --check src/middleware/asyncHandler.js && node --check src/middleware/errors.js && node --check src/models/Task.js && node --check src/models/User.js && node --check src/routes/tasks.js && node --check src/routes/users.js && node --check src/validation/schemas.js"
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/middleware/asyncHandler.js && node --check src/middleware/errors.js && node --check src/models/Task.js && node --check src/models/Upload.js && node --check src/models/User.js && node --check src/routes/tasks.js && node --check src/routes/uploads.js && node --check src/routes/users.js && node --check src/uploads/taskAttachment.js && node --check src/validation/schemas.js"
   },
   "dependencies": {
+    "cloudinary": "^2.11.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "helmet": "^8.0.0",
     "mongoose": "^8.9.5",
+    "multer": "^2.5.0",
     "zod": "^4.6.7"
   }
 }

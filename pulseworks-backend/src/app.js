@@ -3,6 +3,8 @@ import cors from 'cors'
 import helmet from 'helmet'
 import tasksRouter from './routes/tasks.js'
 import usersRouter from './routes/users.js'
+import uploadsRouter from './routes/uploads.js'
+import { uploadsDirectory } from './uploads/taskAttachment.js'
 import { errorHandler, HttpError, notFoundHandler } from './middleware/errors.js'
 
 const allowedOrigins = new Set(
@@ -35,6 +37,8 @@ app.get('/api/health', (_request, response) => {
 })
 app.use('/api/tasks', tasksRouter)
 app.use('/api/users', usersRouter)
+app.use('/api/uploads', uploadsRouter)
+app.use('/uploads', express.static(uploadsDirectory, { dotfiles: 'deny', index: false }))
 app.use(notFoundHandler)
 app.use(errorHandler)
 
