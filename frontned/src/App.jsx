@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Bell, Search, Plus, Menu, ChevronDown, ArrowUpRight, CheckCircle2, CircleDashed, ListTodo, Users, Sparkles, Filter, X, RefreshCw, ShieldCheck, SlidersHorizontal, ExternalLink } from 'lucide-react'
+import { Bell, Search, Plus, Menu, ChevronDown, ArrowUpRight, CheckCircle2, CircleDashed, ListTodo, Users, Sparkles, Filter, X, RefreshCw, ShieldCheck, SlidersHorizontal, ExternalLink, LogOut, Zap } from 'lucide-react'
 import Sidebar from './components/Sidebar'
 import SystemBanner from './components/SystemBanner'
 import TaskCard from './components/TaskCard'
 import TaskForm from './components/TaskForm'
-import { initialTasks } from './data/initialTasks'
+import AuthPage from './components/AuthPage'
+import { getCurrentUser, login, logout, register } from './services/authApi'
 import { createTask as createTaskWithAttachment, deleteTask as deleteRemoteTask, getTasks, updateTask as updateRemoteTask } from './services/tasksApi'
 
-const loadTasks = () => {
-  try { const saved = localStorage.getItem('pulseworks-tasks'); return saved ? JSON.parse(saved) : initialTasks }
-  catch { return initialTasks }
-}
+const decorateTask = task => ({
+  ...task,
+  initials: task.assignee.split('@')[0].split(/[._-]/).map(part => part[0]).join('').slice(0, 2).toUpperCase(),
+  color: 'violet'
+})
 
 function AnalyticsPage({ tasks }) {
   const [apiItems, setApiItems] = useState([])
@@ -96,8 +98,9 @@ function SettingsPage() {
   </>
 }
 
-export default function App() {
-  const [tasks, setTasks] = useState(loadTasks)
+function Workspace({ user, onSessionExpired, onLogout }) {
+  const [tasks, setTasks] = useState([])
+  const [tasksLoading, setTasksLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [page, setPage] = useState('tasks')
@@ -105,27 +108,20 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [toast, setToast] = useState('')
   const notify = message => { setToast(message); setTimeout(() => setToast(''), 2600) }
-  useEffect(() => { localStorage.setItem('pulseworks-tasks', JSON.stringify(tasks)) }, [tasks])
   useEffect(() => {
     let active = true
     getTasks().then(remoteTasks => {
       if (!active) return
-      setTasks(current => {
-        const existingIds = new Set(current.map(task => String(task.id)))
-        const newTasks = remoteTasks
-          .filter(task => !existingIds.has(String(task.id)))
-          .map(task => ({
-            ...task,
-            initials: task.assignee.split('@')[0].split(/[._-]/).map(part => part[0]).join('').slice(0, 2).toUpperCase(),
-            color: 'violet'
-          }))
-        return [...newTasks, ...current]
-      })
-    }).catch(() => {
-      if (active) notify('Could not load saved tasks. Check that the backend is running.')
+      setTasks(remoteTasks.map(decorateTask))
+    }).catch(error => {
+      if (!active) return
+      if (error.status === 401) onSessionExpired()
+      else notify(error.message || 'Could not load tasks. Check that the backend is running.')
+    }).finally(() => {
+      if (active) setTasksLoading(false)
     })
     return () => { active = false }
-  }, [])
+  }, [onSessionExpired, user.id])
   const counts = useMemo(() => ({ total: tasks.length, progress: tasks.filter(t => t.status === 'In progress').length, done: tasks.filter(t => t.status === 'Done').length }), [tasks])
   const visibleTasks = tasks.filter(task => {
     const matchesSearch = `${task.title} ${task.description} ${task.assignee}`.toLowerCase().includes(search.toLowerCase())
@@ -133,11 +129,8 @@ export default function App() {
     return matchesSearch && matchesFilter
   })
   const createTask = async (data, attachment) => {
-    const initials = data.assignee.split('@')[0].split(/[._-]/).map(s => s[0]).join('').slice(0,2).toUpperCase()
-    const task = attachment
-      ? await createTaskWithAttachment(data, attachment)
-      : { ...data, id: Date.now() }
-    setTasks(current => [ { ...task, initials, color: 'violet' }, ...current ])
+    const task = await createTaskWithAttachment(data, attachment)
+    setTasks(current => [decorateTask(task), ...current])
     setShowForm(false); notify('Task created successfully')
   }
   const toggleTask = async id => {
@@ -145,19 +138,28 @@ export default function App() {
     if (!task) return
     const status = task.status === 'Done' ? 'To do' : 'Done'
     try {
-      if (typeof id === 'string') await updateRemoteTask(id, { status })
+      await updateRemoteTask(id, { status })
       setTasks(current => current.map(item => item.id === id ? { ...item, status } : item))
-    } catch {
-      notify('Could not update the saved task.')
+    } catch (error) {
+      if (error.status === 401) onSessionExpired()
+      else notify(error.message || 'Could not update the task.')
     }
   }
   const deleteTask = async id => {
     try {
-      if (typeof id === 'string') await deleteRemoteTask(id)
+      await deleteRemoteTask(id)
       setTasks(current => current.filter(task => task.id !== id))
       notify('Task removed')
-    } catch {
-      notify('Could not remove the saved task.')
+    } catch (error) {
+      if (error.status === 401) onSessionExpired()
+      else notify(error.message || 'Could not remove the task.')
+    }
+  }
+  const handleLogout = async () => {
+    try {
+      await onLogout()
+    } catch (error) {
+      notify(error.message || 'Could not sign out. Please try again.')
     }
   }
   const pageTitle = page === 'tasks' ? 'Tasks' : page === 'analytics' ? 'Analytics' : 'Settings'
@@ -166,16 +168,16 @@ export default function App() {
     {sidebarOpen && <button className="mobile-scrim" onClick={() => setSidebarOpen(false)} aria-label="Close menu"/>}
     <main className="main-area">
       <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Open menu"><Menu size={20}/></button><span className="breadcrumb-muted">Workspace</span><span className="breadcrumb-slash">/</span><strong>{pageTitle}</strong></div>
-        <div className="topbar-right">{page === 'tasks' && <div className="top-search"><Search size={16}/><input placeholder="Search tasks..." value={search} onChange={e => setSearch(e.target.value)}/></div>}<button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-divider"/><button className="profile-button"><span className="avatar avatar-profile">S</span><span className="profile-copy"><strong>Subha</strong><small>Workspace admin</small></span><ChevronDown size={15}/></button></div>
+        <div className="topbar-right">{page === 'tasks' && <div className="top-search"><Search size={16}/><input placeholder="Search tasks..." value={search} onChange={e => setSearch(e.target.value)}/></div>}<button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-divider"/><div className="profile-button"><span className="avatar avatar-profile">{user.name.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{user.name}</strong><small>{user.role}</small></span></div><button className="button-secondary logout-button" onClick={handleLogout}><LogOut size={14}/><span>Sign out</span></button></div>
       </header>
       <div className="page-content">
         {page === 'tasks' && <>
-          <div className="welcome-row"><div><div className="page-eyebrow">YOUR DAILY WORKSPACE · LET’S MAKE PROGRESS</div><h1>Let’s make today count, Subha <span>✦</span></h1><p>A clear view of your priorities, progress and team activity.</p></div><button className="button-primary create-top" onClick={() => setShowForm(true)}><Plus size={17}/> Create task</button></div>
+          <div className="welcome-row"><div><div className="page-eyebrow">YOUR DAILY WORKSPACE · LET’S MAKE PROGRESS</div><h1>Let’s make today count, {user.name.split(' ')[0]} <span>✦</span></h1><p>A clear view of your priorities, progress and team activity.</p></div><button className="button-primary create-top" onClick={() => setShowForm(true)}><Plus size={17}/> Create task</button></div>
           <SystemBanner/>
           <section className="stats-grid"><div className="stat-card"><div className="stat-top"><span>Total tasks</span><span className="stat-icon purple-bg"><ListTodo size={17}/></span></div><div className="stat-number">{counts.total}<span className="stat-change">In workspace</span></div><div className="stat-foot">Across your workspace <ArrowUpRight size={13}/></div></div><div className="stat-card"><div className="stat-top"><span>In progress</span><span className="stat-icon blue-bg"><CircleDashed size={17}/></span></div><div className="stat-number">{counts.progress}<span className="stat-caption">active right now</span></div><div className="stat-foot">Keep the momentum going</div></div><div className="stat-card"><div className="stat-top"><span>Completed</span><span className="stat-icon green-bg"><CheckCircle2 size={17}/></span></div><div className="stat-number">{counts.done}<span className="stat-change">Great work!</span></div><div className="stat-foot">Tasks checked off <ArrowUpRight size={13}/></div></div><div className="stat-card"><div className="stat-top"><span>Team members</span><span className="stat-icon orange-bg"><Users size={17}/></span></div><div className="stat-number">08<span className="stat-caption">working together</span></div><div className="avatar-stack"><span className="avatar avatar-violet">AC</span><span className="avatar avatar-orange">MK</span><span className="avatar avatar-blue">SJ</span><span className="avatar avatar-green">+5</span></div></div></section>
           <section className="tasks-section"><div className="section-heading"><div><div className="section-kicker">YOUR FOCUS BOARD</div><h2>Work in motion</h2><p>Pick up where you left off and keep things moving.</p></div><button className="button-secondary filter-button" onClick={() => setFilter(filter === 'All tasks' ? 'To do' : 'All tasks')}><Filter size={15}/> {filter === 'All tasks' ? 'Filter' : filter} <ChevronDown size={14}/></button></div>
             <div className="task-toolbar"><div className="task-tabs">{['All tasks','To do','In progress','Done'].map(tab => <button key={tab} className={filter === tab ? 'selected' : ''} onClick={() => setFilter(tab)}>{tab}<span>{tab === 'All tasks' ? tasks.length : tasks.filter(t => t.status === tab).length}</span></button>)}</div><button className="text-action" onClick={() => setShowForm(true)}><Plus size={15}/> Add task</button></div>
-            <div className="task-list">{visibleTasks.length ? visibleTasks.map(task => <TaskCard key={task.id} task={task} onToggle={toggleTask} onDelete={deleteTask}/>) : <div className="empty-state"><div className="empty-icon"><Search size={20}/></div><strong>No tasks found</strong><p>Try a different search or create a new task.</p><button className="button-primary" onClick={() => setShowForm(true)}><Plus size={15}/> Create task</button></div>}</div><div className="list-footer"><span>Showing {visibleTasks.length} of {tasks.length} tasks</span><span><span className="footer-dot"/> All changes saved</span></div>
+            <div className="task-list">{tasksLoading ? <div className="empty-state"><div className="empty-icon"><Zap size={20}/></div><strong>Loading your tasks</strong><p>Connecting to your workspace…</p></div> : visibleTasks.length ? visibleTasks.map(task => <TaskCard key={task.id} task={task} onToggle={toggleTask} onDelete={deleteTask} canDelete={user.role === 'Admin'}/>) : <div className="empty-state"><div className="empty-icon"><Search size={20}/></div><strong>No tasks found</strong><p>Try a different search or create a new task.</p><button className="button-primary" onClick={() => setShowForm(true)}><Plus size={15}/> Create task</button></div>}</div><div className="list-footer"><span>Showing {visibleTasks.length} of {tasks.length} tasks</span><span><span className="footer-dot"/> Changes saved to your account</span></div>
           </section>
         </>}
         {page === 'analytics' && <AnalyticsPage tasks={tasks}/>}
@@ -183,7 +185,51 @@ export default function App() {
         <footer className="page-footer"><span>© 2026 PulseWorks AI · Subha’s workspace</span><span><Sparkles size={13}/> Plan clearly. Do meaningful work.</span></footer>
       </div>
     </main>
-    {showForm && <TaskForm onClose={() => setShowForm(false)} onCreate={createTask}/>}
+    {showForm && <TaskForm onClose={() => setShowForm(false)} onCreate={createTask} user={user}/>}
     {toast && <div className="toast"><CheckCircle2 size={17}/>{toast}<button onClick={() => setToast('')}><X size={14}/></button></div>}
   </div>
+}
+
+export default function App() {
+  const [user, setUser] = useState(null)
+  const [authReady, setAuthReady] = useState(false)
+  const [authError, setAuthError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    getCurrentUser().then(account => {
+      if (active) setUser(account)
+    }).catch(error => {
+      if (!active) return
+      if (error.status !== 401) setAuthError('Could not connect to PulseWorks. Make sure the backend is running.')
+    }).finally(() => {
+      if (active) setAuthReady(true)
+    })
+    return () => { active = false }
+  }, [])
+
+  async function handleAuthenticate(mode, credentials) {
+    const account = mode === 'register' ? await register(credentials) : await login(credentials)
+    setUser(account)
+    setAuthError('')
+  }
+
+  async function handleLogout() {
+    await logout()
+    setUser(null)
+  }
+
+  async function handleSessionExpired() {
+    try {
+      await logout()
+    } finally {
+      setUser(null)
+    }
+  }
+
+  if (!authReady) {
+    return <main className="auth-loading"><span className="auth-brand-mark"><Zap size={19} fill="currentColor" /></span><p>Connecting to PulseWorks…</p></main>
+  }
+  if (!user) return <AuthPage onAuthenticate={handleAuthenticate} initialError={authError}/>
+  return <Workspace key={user.id} user={user} onSessionExpired={handleSessionExpired} onLogout={handleLogout}/>
 }

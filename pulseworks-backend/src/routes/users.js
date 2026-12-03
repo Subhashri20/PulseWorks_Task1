@@ -3,9 +3,13 @@ import mongoose from 'mongoose'
 import User from '../models/User.js'
 import asyncHandler from '../middleware/asyncHandler.js'
 import { HttpError } from '../middleware/errors.js'
+import { requireAuth, requireRoles } from '../middleware/authMiddleware.js'
+import { hashPassword } from '../utils/password.js'
 import { createUserSchema, updateUserSchema } from '../validation/schemas.js'
 
 const router = Router()
+router.use(requireAuth, requireRoles('Admin'))
+
 const validateId = id => {
   if (!mongoose.isValidObjectId(id)) throw new HttpError(400, 'Invalid user id')
 }
@@ -17,7 +21,13 @@ router.route('/')
   }))
   .post(asyncHandler(async (request, response) => {
     const input = createUserSchema.parse(request.body)
-    const user = await User.create(input)
+    const user = await User.create({
+      name: input.name,
+      email: input.email,
+      passwordHash: await hashPassword(input.password),
+      role: input.role,
+      isActive: input.isActive
+    })
     response.status(201).json({ data: user })
   }))
 

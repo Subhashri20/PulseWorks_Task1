@@ -1,10 +1,12 @@
 import { Router } from 'express'
 import asyncHandler from '../middleware/asyncHandler.js'
 import { HttpError } from '../middleware/errors.js'
+import { requireAuth, requireRoles } from '../middleware/authMiddleware.js'
 import Upload from '../models/Upload.js'
 import { deleteTaskAttachment, logSuccessfulTaskAttachment, receiveImageUpload, uploadTaskAttachment } from '../uploads/taskAttachment.js'
 
 const router = Router()
+router.use(requireAuth, requireRoles('Admin'))
 
 router.post('/', receiveImageUpload, asyncHandler(async (request, response) => {
   if (!request.file) throw new HttpError(400, 'Choose an image file in the image field')

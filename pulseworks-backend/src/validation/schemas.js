@@ -35,10 +35,24 @@ const userFields = {
   isActive: z.boolean()
 }
 
+const password = z.string()
+  .min(8, 'Password must be at least 8 characters')
+  .refine(value => Buffer.byteLength(value, 'utf8') <= 72, 'Password must be 72 bytes or fewer')
+
+export const registerSchema = z.object({
+  name: userFields.name,
+  email,
+  password
+}).strict()
 export const createUserSchema = z.object({
   ...userFields,
+  password,
   role: userFields.role.default('Member'),
   isActive: userFields.isActive.default(true)
+}).strict()
+export const loginSchema = z.object({
+  email,
+  password: z.string().min(1, 'Password is required')
 }).strict()
 export const updateUserSchema = z.object({
   ...Object.fromEntries(Object.entries(userFields).map(([key, schema]) => [key, schema.optional()]))

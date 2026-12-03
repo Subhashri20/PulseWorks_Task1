@@ -2,7 +2,7 @@ import { CalendarDays, MoreHorizontal, Check, Circle, Clock3 } from 'lucide-reac
 
 const priorityClass = { High: 'priority-high', Medium: 'priority-medium', Low: 'priority-low' }
 const statusClass = { 'To do': 'status-todo', 'In progress': 'status-progress', Done: 'status-done' }
-export default function TaskCard({ task, onToggle, onDelete }) {
+export default function TaskCard({ task, onToggle, onDelete, canDelete }) {
   const due = new Date(`${task.dueDate}T00:00:00`)
   const dueLabel = due.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
   return (
@@ -11,7 +11,7 @@ export default function TaskCard({ task, onToggle, onDelete }) {
         {task.status === 'Done' ? <Check size={13} /> : <Circle size={17} />}
       </button>
       <div className="task-main">
-        <div className="task-title-row"><h3>{task.title}</h3><button className="more-button" title="Delete task" onClick={() => onDelete(task.id)}><MoreHorizontal size={18} /></button></div>
+        <div className="task-title-row"><h3>{task.title}</h3>{canDelete && <button className="more-button" title="Delete task" aria-label={`Delete ${task.title}`} onClick={() => onDelete(task.id)}><MoreHorizontal size={18} /></button>}</div>
         {task.description && <p className="task-description">{task.description}</p>}
         {task.attachmentUrl && <a className="task-attachment" href={task.attachmentUrl} target="_blank" rel="noreferrer"><img src={task.attachmentUrl} alt={`${task.title} attachment`} loading="lazy"/><span>View attachment</span></a>}
         <div className="task-meta">

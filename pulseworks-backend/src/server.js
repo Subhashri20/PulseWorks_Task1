@@ -1,20 +1,17 @@
 import 'dotenv/config'
-import mongoose from 'mongoose'
 import app from './app.js'
+import { connectDB, disconnectDB } from './config/db.js'
+import { getJwtSecret } from './middleware/authMiddleware.js'
 
 const port = Number(process.env.PORT || 8000)
-const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT must be a valid TCP port')
 }
-if (!mongoUri) {
-  throw new Error('MONGO_URI or MONGODB_URI is required')
-}
+getJwtSecret()
 
 try {
-  await mongoose.connect(mongoUri)
-  console.log('MongoDB connected successfully')
+  await connectDB()
   const server = app.listen(port, () => {
     console.log(`PulseWorks API listening on port ${port}`)
   })
@@ -26,7 +23,7 @@ try {
         console.error(error)
         process.exitCode = 1
       }
-      await mongoose.disconnect()
+      await disconnectDB()
     })
   }
 

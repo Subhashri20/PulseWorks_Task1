@@ -36,10 +36,10 @@ npm run preview
 
 ## PulseWorks backend API
 
-An Express and MongoDB API is available in `pulseworks-backend/`. It provides task and user CRUD endpoints, strict request validation, Helmet security headers, an origin allowlist, and centralized error responses. The task form can upload an optional JPEG, PNG, GIF, or WebP image (maximum 5 MB). Images are uploaded to the Cloudinary `uploads` folder over HTTPS, and the secure URL is saved with the task in MongoDB and displayed on the task card.
+An Express and MongoDB API is available in `pulseworks-backend/`. It provides user registration/login, HttpOnly cookie-based JWT authentication, Admin/Member role checks, task and user routes, strict request validation, Helmet security headers, an origin allowlist, and centralized error responses. The task form can upload an optional JPEG, PNG, GIF, or WebP image (maximum 5 MB). Images are uploaded to the Cloudinary `uploads` folder over HTTPS, and the secure URL is saved with the task in MongoDB and displayed on the task card.
 
 1. Install MongoDB and create a database, or use a MongoDB connection string.
-2. In `pulseworks-backend/`, copy `.env.example` to `.env` and set `MONGODB_URI` (or `MONGO_URI`), `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Set `CORS_ORIGINS` to a comma-separated list of exact frontend origins. Keep Cloudinary credentials only in the backend `.env`.
+2. In `pulseworks-backend/`, copy `.env.example` to `.env` and set `MONGODB_URI` (or `MONGO_URI`), a private `JWT_SECRET` of at least 32 bytes, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Set `CORS_ORIGINS` to a comma-separated list of exact frontend origins. Keep these secrets only in the backend `.env`.
 3. Run:
 
 ```bash
@@ -48,9 +48,13 @@ npm install
 npm run dev
 ```
 
-The API listens on port 8000 by default. `GET /api` returns an API status message. Other routes are `GET/POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/:id`, `GET/POST /api/users`, `GET/PATCH/DELETE /api/users/:id`, and `GET /api/health`. List endpoints return the newest 100 records. JSON responses use a `{ "data": ... }` envelope; errors use `{ "error": { "message": ... } }`.
+The API listens on port 8000 by default. The frontend at `http://localhost:5173` is connected to its registration and login routes. Register with `POST /api/auth/register` using `{ "name", "email", "password" }`; login with `POST /api/auth/login` using `{ "email", "password" }`; check the current account with `GET /api/auth/me`; and clear the session with `POST /api/auth/logout`. Successful registration/login set an HttpOnly cookie, and the frontend sends it with API requests. Passwords must be at least 8 characters and no more than 72 UTF-8 bytes.
 
-For a standalone Postman upload, send `POST http://localhost:8000/api/uploads` as `form-data` with a file field named `image`. The API saves it under `pulseworks-backend/uploads/`, stores its Cloudinary URL in MongoDB, logs a success message and the Cloudinary URL in the backend terminal, and returns `message`, `cloudinaryUrl`, and a local `localUrl`. Uploaded tasks are loaded from the backend when the workspace opens; tasks created without an image and workspace settings continue to use browser localStorage.
+Public registration always creates a Member; it never accepts a role from the request. Promote the initial administrator directly in MongoDB after registering that account, for example: `db.users.updateOne({ email: "admin@example.com" }, { $set: { role: "Admin" } })`. Admins can manage users and tasks. Members can view/create/update tasks assigned to their own account, but cannot reassign or delete tasks. User management and image upload require an Admin and an authenticated session. List endpoints return at most the newest 100 records. JSON responses use a `{ "data": ... }` envelope; errors use `{ "error": { "message": ... } }`.
+
+`GET /api` returns an API status message and `GET /api/health` returns the health status. Other routes are `GET/POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/:id`, `GET/POST /api/users`, `GET/PATCH/DELETE /api/users/:id`, and `POST /api/uploads`.
+
+For a standalone Postman upload, authenticate as an Admin, then send `POST http://localhost:8000/api/uploads` as `form-data` with a file field named `image`. The API saves it under `pulseworks-backend/uploads/`, stores its Cloudinary URL in MongoDB, logs a success message and the Cloudinary URL in the backend terminal, and returns `message`, `cloudinaryUrl`, and a local `localUrl`. Tasks are loaded from and saved to the backend for the signed-in user; workspace settings continue to use browser localStorage.
 
 ## Notes
-This is a learning/demo project. Tasks created without attachments and workspace settings are stored in this browser's localStorage. Authentication, real-time collaboration and RAG document AI are not connected.
+This is a learning/demo project. Workspace settings are stored in this browser's localStorage. Real-time collaboration and RAG document AI are not connected.

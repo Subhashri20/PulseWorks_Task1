@@ -7,8 +7,8 @@ const empty = { title: '', description: '', priority: 'Medium', status: 'To do',
 const maxAttachmentSize = 5 * 1024 * 1024
 const acceptedImageTypes = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
 
-export default function TaskForm({ onClose, onCreate }) {
-  const [values, setValues] = useState(empty)
+export default function TaskForm({ onClose, onCreate, user }) {
+  const [values, setValues] = useState(() => ({ ...empty, assignee: user.role === 'Member' ? user.email : '' }))
   const [errors, setErrors] = useState({})
   const [attempted, setAttempted] = useState(false)
   const [attachment, setAttachment] = useState(null)
@@ -67,7 +67,7 @@ export default function TaskForm({ onClose, onCreate }) {
     setSubmitError('')
     try {
       await onCreate(result.data, attachment)
-      setValues(empty); setErrors({}); setAttempted(false); setAttachment(null)
+      setValues({ ...empty, assignee: user.role === 'Member' ? user.email : '' }); setErrors({}); setAttempted(false); setAttachment(null)
     } catch (error) {
       setSubmitError(error.message || 'Could not create the task. Please try again.')
     } finally {
@@ -89,7 +89,7 @@ export default function TaskForm({ onClose, onCreate }) {
           </div>
           <div className="form-grid">
             <label className="field-label">Due date <span>*</span><div className="input-icon"><CalendarDays size={15} /><input type="date" min={today} value={values.dueDate} onChange={e => update('dueDate', e.target.value)} /></div>{error('dueDate') && <small className="field-error">{error('dueDate')}</small>}</label>
-            <label className="field-label">Assignee email <span>*</span><input type="email" value={values.assignee} onChange={e => update('assignee', e.target.value)} placeholder="name@company.com" />{error('assignee') && <small className="field-error">{error('assignee')}</small>}</label>
+            <label className="field-label">Assignee email <span>*</span><input type="email" value={values.assignee} onChange={e => update('assignee', e.target.value)} placeholder="name@company.com" readOnly={user.role === 'Member'} />{user.role === 'Member' && <small className="field-hint">Members can only create tasks assigned to themselves.</small>}{error('assignee') && <small className="field-error">{error('assignee')}</small>}</label>
           </div>
           {attempted && Object.keys(errors).length > 0 && <div className="validation-note">Please fix the highlighted fields to continue.</div>}
           {submitError && <div className="validation-note">{submitError}</div>}
