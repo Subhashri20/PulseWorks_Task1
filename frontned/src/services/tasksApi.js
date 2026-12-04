@@ -22,3 +22,9 @@ export function updateTask(id, changes) {
 export function deleteTask(id) {
   return apiRequest(`/tasks/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
+
+export function summarizeTask(id) {
+  return apiRequest(`/ai/tasks/${encodeURIComponent(id)}/summarize`, {
+    method: 'POST'
+  })
+}

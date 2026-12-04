@@ -6,7 +6,7 @@ import TaskCard from './components/TaskCard'
 import TaskForm from './components/TaskForm'
 import AuthPage from './components/AuthPage'
 import { getCurrentUser, login, logout, register } from './services/authApi'
-import { createTask as createTaskWithAttachment, deleteTask as deleteRemoteTask, getTasks, updateTask as updateRemoteTask } from './services/tasksApi'
+import { createTask as createTaskWithAttachment, deleteTask as deleteRemoteTask, getTasks, summarizeTask as summarizeRemoteTask, updateTask as updateRemoteTask } from './services/tasksApi'
 
 const decorateTask = task => ({
   ...task,
@@ -107,6 +107,7 @@ function Workspace({ user, onSessionExpired, onLogout }) {
   const [filter, setFilter] = useState('All tasks')
   const [search, setSearch] = useState('')
   const [toast, setToast] = useState('')
+  const [taskSummaries, setTaskSummaries] = useState({})
   const notify = message => { setToast(message); setTimeout(() => setToast(''), 2600) }
   useEffect(() => {
     let active = true
@@ -132,6 +133,26 @@ function Workspace({ user, onSessionExpired, onLogout }) {
     const task = await createTaskWithAttachment(data, attachment)
     setTasks(current => [decorateTask(task), ...current])
     setShowForm(false); notify('Task created successfully')
+  }
+  const requestTaskSummary = async id => {
+    setTaskSummaries(current => ({
+      ...current,
+      [id]: { ...current[id], isLoading: true, error: '' }
+    }))
+
+    try {
+      const result = await summarizeRemoteTask(id)
+      setTaskSummaries(current => ({
+        ...current,
+        [id]: { summary: result.summary, isLoading: false, error: '' }
+      }))
+    } catch (error) {
+      setTaskSummaries(current => ({
+        ...current,
+        [id]: { ...current[id], isLoading: false, error: error.message }
+      }))
+      if (error.status === 401) onSessionExpired()
+    }
   }
   const toggleTask = async id => {
     const task = tasks.find(item => item.id === id)
@@ -177,7 +198,7 @@ function Workspace({ user, onSessionExpired, onLogout }) {
           <section className="stats-grid"><div className="stat-card"><div className="stat-top"><span>Total tasks</span><span className="stat-icon purple-bg"><ListTodo size={17}/></span></div><div className="stat-number">{counts.total}<span className="stat-change">In workspace</span></div><div className="stat-foot">Across your workspace <ArrowUpRight size={13}/></div></div><div className="stat-card"><div className="stat-top"><span>In progress</span><span className="stat-icon blue-bg"><CircleDashed size={17}/></span></div><div className="stat-number">{counts.progress}<span className="stat-caption">active right now</span></div><div className="stat-foot">Keep the momentum going</div></div><div className="stat-card"><div className="stat-top"><span>Completed</span><span className="stat-icon green-bg"><CheckCircle2 size={17}/></span></div><div className="stat-number">{counts.done}<span className="stat-change">Great work!</span></div><div className="stat-foot">Tasks checked off <ArrowUpRight size={13}/></div></div><div className="stat-card"><div className="stat-top"><span>Team members</span><span className="stat-icon orange-bg"><Users size={17}/></span></div><div className="stat-number">08<span className="stat-caption">working together</span></div><div className="avatar-stack"><span className="avatar avatar-violet">AC</span><span className="avatar avatar-orange">MK</span><span className="avatar avatar-blue">SJ</span><span className="avatar avatar-green">+5</span></div></div></section>
           <section className="tasks-section"><div className="section-heading"><div><div className="section-kicker">YOUR FOCUS BOARD</div><h2>Work in motion</h2><p>Pick up where you left off and keep things moving.</p></div><button className="button-secondary filter-button" onClick={() => setFilter(filter === 'All tasks' ? 'To do' : 'All tasks')}><Filter size={15}/> {filter === 'All tasks' ? 'Filter' : filter} <ChevronDown size={14}/></button></div>
             <div className="task-toolbar"><div className="task-tabs">{['All tasks','To do','In progress','Done'].map(tab => <button key={tab} className={filter === tab ? 'selected' : ''} onClick={() => setFilter(tab)}>{tab}<span>{tab === 'All tasks' ? tasks.length : tasks.filter(t => t.status === tab).length}</span></button>)}</div><button className="text-action" onClick={() => setShowForm(true)}><Plus size={15}/> Add task</button></div>
-            <div className="task-list">{tasksLoading ? <div className="empty-state"><div className="empty-icon"><Zap size={20}/></div><strong>Loading your tasks</strong><p>Connecting to your workspace…</p></div> : visibleTasks.length ? visibleTasks.map(task => <TaskCard key={task.id} task={task} onToggle={toggleTask} onDelete={deleteTask} canDelete={user.role === 'Admin'}/>) : <div className="empty-state"><div className="empty-icon"><Search size={20}/></div><strong>No tasks found</strong><p>Try a different search or create a new task.</p><button className="button-primary" onClick={() => setShowForm(true)}><Plus size={15}/> Create task</button></div>}</div><div className="list-footer"><span>Showing {visibleTasks.length} of {tasks.length} tasks</span><span><span className="footer-dot"/> Changes saved to your account</span></div>
+            <div className="task-list">{tasksLoading ? <div className="empty-state"><div className="empty-icon"><Zap size={20}/></div><strong>Loading your tasks</strong><p>Connecting to your workspace…</p></div> : visibleTasks.length ? visibleTasks.map(task => <TaskCard key={task.id} task={task} onToggle={toggleTask} onDelete={deleteTask} canDelete={user.role === 'Admin'} onSummarize={requestTaskSummary} summary={taskSummaries[task.id]?.summary} summaryError={taskSummaries[task.id]?.error} isSummarizing={taskSummaries[task.id]?.isLoading}/>) : <div className="empty-state"><div className="empty-icon"><Search size={20}/></div><strong>No tasks found</strong><p>Try a different search or create a new task.</p><button className="button-primary" onClick={() => setShowForm(true)}><Plus size={15}/> Create task</button></div>}</div><div className="list-footer"><span>Showing {visibleTasks.length} of {tasks.length} tasks</span><span><span className="footer-dot"/> Changes saved to your account</span></div>
           </section>
         </>}
         {page === 'analytics' && <AnalyticsPage tasks={tasks}/>}

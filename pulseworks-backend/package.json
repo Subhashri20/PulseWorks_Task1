@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/cloudinary.js && node --check src/config/db.js && node --check src/middleware/asyncHandler.js && node --check src/middleware/authMiddleware.js && node --check src/middleware/errors.js && node --check src/models/Task.js && node --check src/models/Upload.js && node --check src/models/User.js && node --check src/routes/auth.js && node --check src/routes/tasks.js && node --check src/routes/uploads.js && node --check src/routes/users.js && node --check src/uploads/taskAttachment.js && node --check src/utils/password.js && node --check src/validation/schemas.js"
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/cloudinary.js && node --check src/config/db.js && node --check src/middleware/aiRateLimit.js && node --check src/middleware/asyncHandler.js && node --check src/middleware/authMiddleware.js && node --check src/middleware/errors.js && node --check src/models/Task.js && node --check src/models/Upload.js && node --check src/models/User.js && node --check src/routes/ai.js && node --check src/routes/auth.js && node --check src/routes/tasks.js && node --check src/routes/uploads.js && node --check src/routes/users.js && node --check src/services/aiProvider.js && node --check src/uploads/taskAttachment.js && node --check src/utils/password.js && node --check src/validation/schemas.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
