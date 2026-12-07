@@ -7,8 +7,8 @@ export const taskSchema = z.object({
   title: z.string().trim().min(3, 'Task title must contain at least 3 characters.')
     .max(80, 'Task title cannot exceed 80 characters.'),
   description: z.string().trim().max(300, 'Description cannot exceed 300 characters.').optional().default(''),
-  priority: z.enum(['Low', 'Medium', 'High'], { errorMap: () => ({ message: 'Choose a valid priority.' }) }),
-  status: z.enum(['To do', 'In progress', 'Done'], { errorMap: () => ({ message: 'Choose a valid status.' }) }),
+  priority: z.enum(['Low', 'Medium', 'High'], { error: 'Choose a valid priority.' }),
+  status: z.enum(['To do', 'In progress', 'Done'], { error: 'Choose a valid status.' }),
   dueDate: z.string().min(1, 'Choose a due date.').refine(value => {
     if (!value) return false
     const date = new Date(`${value}T00:00:00`)
