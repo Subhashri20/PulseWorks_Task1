@@ -7,7 +7,7 @@ import TaskForm from './components/TaskForm'
 import AuthPage from './components/AuthPage'
 import { getCurrentUser, login, logout, register } from './services/authApi'
 import { createTask as createTaskWithAttachment, deleteTask as deleteRemoteTask, getTasks, summarizeTask as summarizeRemoteTask, updateTask as updateRemoteTask } from './services/tasksApi'
-
+import SocketDemo from './SocketDemo'
 const decorateTask = task => ({
   ...task,
   initials: task.assignee.split('@')[0].split(/[._-]/).map(part => part[0]).join('').slice(0, 2).toUpperCase(),
@@ -192,6 +192,7 @@ function Workspace({ user, onSessionExpired, onLogout }) {
         <div className="topbar-right">{page === 'tasks' && <div className="top-search"><Search size={16}/><input placeholder="Search tasks..." value={search} onChange={e => setSearch(e.target.value)}/></div>}<button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-divider"/><div className="profile-button"><span className="avatar avatar-profile">{user.name.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{user.name}</strong><small>{user.role}</small></span></div><button className="button-secondary logout-button" onClick={handleLogout}><LogOut size={14}/><span>Sign out</span></button></div>
       </header>
       <div className="page-content">
+        <SocketDemo />
         {page === 'tasks' && <>
           <div className="welcome-row"><div><div className="page-eyebrow">YOUR DAILY WORKSPACE · LET’S MAKE PROGRESS</div><h1>Let’s make today count, {user.name.split(' ')[0]} <span>✦</span></h1><p>A clear view of your priorities, progress and team activity.</p></div><button className="button-primary create-top" onClick={() => setShowForm(true)}><Plus size={17}/> Create task</button></div>
           <SystemBanner/>
