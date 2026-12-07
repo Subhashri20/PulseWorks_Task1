@@ -55,6 +55,27 @@ button{cursor:pointer}
 @media(max-width:760px){.sidebar{transform:translateX(-100%);transition:transform .25s ease;box-shadow:10px 0 30px #11182720}.sidebar.sidebar-open{transform:translateX(0)}.sidebar-collapse{display:grid}.mobile-scrim{display:block;position:fixed;inset:0;background:#11182766;border:0;z-index:15}.main-area{margin-left:0}.mobile-menu{display:grid;color:#68758a}.topbar{height:61px;padding:0 16px}.topbar-left{gap:8px}.topbar-right{gap:9px}.top-search{width:35px;border:0;padding:0;justify-content:center}.top-search input,.top-search kbd{display:none}.top-search svg{flex:none}.top-divider,.profile-copy,.profile-button>svg{display:none}.profile-button{margin-left:1px}.page-content{padding:26px 16px 16px}.welcome-row{align-items:flex-start;gap:12px}.welcome-row h1{font-size:20px}.welcome-row p{font-size:10px;max-width:235px;line-height:1.5}.create-top{height:35px;padding:0 10px;font-size:10px;white-space:nowrap}.system-banner{padding:19px 17px;min-height:120px}.banner-content{gap:11px}.banner-icon{width:35px;height:35px}.banner-content h2{font-size:18px}.banner-content p{font-size:9px;max-width:210px;line-height:1.5}.banner-eyebrow{font-size:7px}.banner-meta{display:none}.stats-grid{gap:9px}.stat-card{padding:13px;min-height:115px}.stat-number{font-size:22px}.stat-foot{font-size:8px}.tasks-section{padding:17px 13px 10px}.task-tabs{gap:12px;overflow-x:auto}.task-tabs button{white-space:nowrap;font-size:9px}.task-tabs button span{display:none}.task-toolbar{gap:8px}.text-action{white-space:nowrap}.assignee-email{display:none}.page-footer{font-size:8px;gap:10px}.page-footer span:last-child{justify-content:flex-end;text-align:right}.task-modal{padding:20px}.form-grid{gap:9px}}
 @media(max-width:420px){.breadcrumb-muted,.breadcrumb-slash{display:none}.topbar-left strong{font-size:11px}.welcome-row h1{font-size:18px}.create-top{padding:0 8px}.stats-grid{gap:7px}.stat-card{padding:11px}.stat-top{font-size:10px}.stat-change{display:none}.section-heading h2{font-size:15px}.filter-button{font-size:9px}.task-tabs{gap:9px}.form-grid{grid-template-columns:1fr;gap:0}.modal-backdrop{padding:10px}.task-modal{max-height:calc(100vh - 20px)}}
 
+.socket-demo{background:#fff;border:1px solid #e8ebe4;border-radius:12px;padding:18px 20px;margin-bottom:22px;color:#52635e}
+.socket-demo>h2{font:700 15px Manrope;color:#183b3a;margin:0 0 8px}
+.socket-demo>p{font-size:10px;margin:4px 0}
+.socket-demo>p strong{color:#176b67}
+.chat-panel{margin-top:15px}
+.chat-contact-field{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:700;color:#536963;margin-bottom:10px}
+.chat-contact-field select{min-width:180px;height:34px;border:1px solid #e5e9e1;border-radius:7px;background:#fff;padding:0 9px;color:#244542;font-size:10px}
+.chat-messages{height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:#f7f9f7;border:1px solid #edf0eb;border-radius:9px}
+.chat-message{max-width:78%;padding:8px 11px;border-radius:11px;font-size:11px;overflow-wrap:anywhere}
+.chat-message p{margin:0;white-space:pre-wrap}
+.chat-message--own{align-self:flex-end;background:#e6f3ef;color:#214c46;border:1px solid #d5eae3}
+.chat-message--other{align-self:flex-start;background:#fff;color:#354b47;border:1px solid #e7ebe7}
+.chat-empty{align-self:center;margin:auto;color:#8b9992;font-size:10px;text-align:center}
+.send-message{display:flex;gap:8px;margin-top:9px}
+.send-message input{flex:1;min-width:0;height:38px;border:1px solid #e5e9e1;border-radius:7px;padding:0 11px;outline:none;color:#244542;font-size:11px}
+.send-message input:focus{border-color:#88b9a8;box-shadow:0 0 0 3px #176b6714}
+.send-message input::placeholder{color:#9ba8a2}
+.send-message button{height:38px;border:0;border-radius:7px;background:#176b67;color:#fff;padding:0 17px;font-size:10px;font-weight:700}
+.send-message button:disabled{opacity:.55;cursor:not-allowed}
+.chat-panel [role=alert]{color:#bd625b;font-size:10px}
+@media(max-width:760px){.socket-demo{padding:15px}.chat-messages{height:200px}.chat-contact-field{align-items:flex-start;flex-direction:column;gap:5px}.chat-contact-field select{width:100%}}
 
 /* Subha workspace refresh — warm ivory, deep teal and coral accents */
 :root {

@@ -19,6 +19,7 @@ getJwtSecret()
 const httpServer = http.createServer(app)
 
 const io = new Server(httpServer, {
+  path: '/api/socket.io',
   cors: {
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
     methods: ['GET', 'POST'],
