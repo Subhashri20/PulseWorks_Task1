@@ -21,7 +21,7 @@ const httpServer = http.createServer(app)
 const io = new Server(httpServer, {
   path: '/api/socket.io',
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: process.env.CLIENT_URL || 'https://pulse-works-task1-5qh2.vercel.app/',
     methods: ['GET', 'POST'],
     credentials: true
   }
