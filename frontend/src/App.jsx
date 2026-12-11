@@ -7,6 +7,7 @@ import TaskForm from './components/TaskForm'
 import AuthPage from './components/AuthPage'
 import { getCurrentUser, login, logout, register } from './services/authApi'
 import { createTask as createTaskWithAttachment, deleteTask as deleteRemoteTask, getTasks, summarizeTask as summarizeRemoteTask, updateTask as updateRemoteTask } from './services/tasksApi'
+import PDFChat from './components/PDFChat'
 import SocketDemo from './SocketDemo'
 const decorateTask = task => ({
   ...task,
@@ -183,7 +184,7 @@ function Workspace({ user, onSessionExpired, onLogout }) {
       notify(error.message || 'Could not sign out. Please try again.')
     }
   }
-  const pageTitle = page === 'tasks' ? 'Tasks' : page === 'analytics' ? 'Analytics' : 'Settings'
+  const pageTitle = page === 'tasks' ? 'Tasks' : page === 'pdf-chat' ? 'PDF Chat' : page === 'analytics' ? 'Analytics' : 'Settings'
   return <div className="app-shell">
     <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} page={page} onNavigate={setPage}/>
     {sidebarOpen && <button className="mobile-scrim" onClick={() => setSidebarOpen(false)} aria-label="Close menu"/>}
@@ -202,6 +203,7 @@ function Workspace({ user, onSessionExpired, onLogout }) {
             <div className="task-list">{tasksLoading ? <div className="empty-state"><div className="empty-icon"><Zap size={20}/></div><strong>Loading your tasks</strong><p>Connecting to your workspace…</p></div> : visibleTasks.length ? visibleTasks.map(task => <TaskCard key={task.id} task={task} onToggle={toggleTask} onDelete={deleteTask} canDelete={user.role === 'Admin'} onSummarize={requestTaskSummary} summary={taskSummaries[task.id]?.summary} summaryError={taskSummaries[task.id]?.error} isSummarizing={taskSummaries[task.id]?.isLoading}/>) : <div className="empty-state"><div className="empty-icon"><Search size={20}/></div><strong>No tasks found</strong><p>Try a different search or create a new task.</p><button className="button-primary" onClick={() => setShowForm(true)}><Plus size={15}/> Create task</button></div>}</div><div className="list-footer"><span>Showing {visibleTasks.length} of {tasks.length} tasks</span><span><span className="footer-dot"/> Changes saved to your account</span></div>
           </section>
         </>}
+        {page === 'pdf-chat' && <PDFChat onSessionExpired={onSessionExpired}/>}
         {page === 'analytics' && <AnalyticsPage tasks={tasks}/>}
         {page === 'settings' && <SettingsPage/>}
         <footer className="page-footer"><span>© 2026 PulseWorks AI · Subha’s workspace</span><span><Sparkles size={13}/> Plan clearly. Do meaningful work.</span></footer>

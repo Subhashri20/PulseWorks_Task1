@@ -220,3 +220,54 @@ body { background: var(--subha-paper); }
 .modal-actions button:disabled{opacity:.6;cursor:wait}
 @media(max-width:900px){.analytics-grid{grid-template-columns:1fr}.analytics-stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.page-intro h1{font-size:22px}.panel{padding:17px}.settings-panel{padding:18px}.settings-actions{align-items:flex-start;gap:12px;flex-direction:column}.analytics-stats{grid-template-columns:repeat(2,1fr)}}
+
+.doc-qa-panel{margin:10px 0 12px;padding:12px;border:1px solid #eaedf2;border-radius:9px;background:#fafbfe}
+.doc-qa-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.doc-qa-header strong{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#354054}
+.doc-qa-upload-btn{position:relative;overflow:hidden;height:28px;padding:0 10px;font-size:9px;cursor:pointer}
+.doc-qa-upload-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.doc-qa-empty{font-size:10px;color:#929bad;margin:4px 0}
+.doc-qa-selector{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.doc-qa-selector select{flex:1;height:32px;border:1px solid #e5e8ef;border-radius:7px;background:#fff;padding:0 9px;font-size:10px;color:#354054}
+.doc-qa-form{display:flex;gap:8px;align-items:center}
+.doc-qa-form input{flex:1;height:34px;border:1px solid #e5e8ef;border-radius:7px;background:#fff;padding:0 10px;font-size:10px;color:#354054}
+.doc-qa-form .button-primary{height:34px;padding:0 12px;font-size:10px}
+.doc-qa-answer{margin-top:10px;padding-top:8px;border-top:1px solid #eef0f4}
+.doc-qa-answer strong{font-size:10px;color:#354054}
+.doc-qa-sources{display:grid;gap:6px;margin-top:8px}
+.doc-qa-sources small{font-size:9px;font-weight:700;color:#7562d7;text-transform:uppercase;letter-spacing:.6px}
+.doc-qa-source-item{padding:7px 9px;border:1px solid #eceef4;border-radius:6px;background:#fff}
+.doc-qa-source-item span{display:block;font-size:9px;font-weight:600;color:#596579;margin-bottom:3px}
+.doc-qa-source-item p{margin:0;font-size:9px;color:#8c96a7;line-height:1.4}
+
+.pdf-upload-cta{position:relative;overflow:hidden;cursor:pointer}
+.pdf-upload-cta input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pdf-chat-layout{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+.pdf-sidebar-panel{padding:18px;display:grid;gap:12px}
+.pdf-dropzone{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1px dashed #d6d0f5;border-radius:9px;background:#f8f7ff;color:#6956c5;font-size:10px;font-weight:600;cursor:pointer}
+.pdf-dropzone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pdf-muted-note{font-size:10px;color:#929bad;margin:4px 0}
+.pdf-doc-list{display:grid;gap:8px}
+.pdf-doc-item{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #eaedf2;border-radius:8px;background:#fff}
+.pdf-doc-item.is-active{border-color:#a99bed;background:#f7f6ff}
+.pdf-doc-select{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:0;text-align:left;color:#354054}
+.pdf-doc-select span{display:grid;min-width:0}
+.pdf-doc-select strong{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdf-doc-select small{font-size:9px;color:#929bad}
+.pdf-conversation-panel{padding:18px;display:grid;gap:14px;min-height:460px;grid-template-rows:auto 1fr auto}
+.pdf-chat-topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f4}
+.pdf-active-file{display:flex;align-items:center;gap:10px;min-width:0}
+.pdf-active-file strong{display:block;font-size:11px;color:#263145}
+.pdf-active-file small{font-size:9px;color:#929bad}
+.pdf-messages{display:grid;gap:12px;align-content:start;max-height:420px;overflow-y:auto;padding-right:4px}
+.pdf-message{padding:12px 14px;border-radius:10px;border:1px solid #eaedf2}
+.pdf-message-user{background:#f7f6ff;border-color:#e5e0fb}
+.pdf-message-assistant{background:#fff}
+.pdf-message-label{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:700;color:#7562d7;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.pdf-message-text{margin:0;font-size:11px;line-height:1.55;color:#354054;white-space:pre-wrap}
+.pdf-thinking{color:#929bad}
+.pdf-chat-form{display:flex;gap:10px;align-items:center;padding-top:10px;border-top:1px solid #eef0f4}
+.pdf-chat-form input{flex:1;height:38px;border:1px solid #e5e8ef;border-radius:8px;background:#fff;padding:0 12px;font-size:11px;color:#354054}
+.pdf-chat-form .button-primary{height:38px;padding:0 14px}
+.pdf-empty-chat{padding:48px 16px}
+@media(max-width:900px){.pdf-chat-layout{grid-template-columns:1fr}}

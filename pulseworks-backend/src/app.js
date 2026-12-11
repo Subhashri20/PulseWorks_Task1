@@ -8,6 +8,7 @@ import uploadsRouter from './routes/uploads.js'
 import authRouter from './routes/auth.js'
 import chatRouter from './routes/chat.js'
 import aiRouter, { standaloneAskRouter } from './routes/ai.js'
+import documentQARoutes from './routes/documentQARoutes.js'
 import { uploadsDirectory } from './uploads/taskAttachment.js'
 import { errorHandler, HttpError, notFoundHandler } from './middleware/errors.js'
 
@@ -52,6 +53,7 @@ app.get('/api/health', (_request, response) => {
 app.use('/api/auth', authRouter)
 app.use('/api/chat', chatRouter)
 app.use('/api/ai', aiRouter)
+app.use('/api/documents', documentQARoutes)
 app.use('/ai/ask', standaloneAskRouter)
 app.use('/api/tasks', tasksRouter)
 app.use('/api/users', usersRouter)

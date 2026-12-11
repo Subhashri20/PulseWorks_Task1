@@ -1,7 +1,8 @@
-import { LayoutDashboard, CheckSquare, BarChart3, Settings, HelpCircle, ChevronLeft, Zap } from 'lucide-react'
+import { LayoutDashboard, CheckSquare, FileText, BarChart3, Settings, HelpCircle, ChevronLeft, Zap } from 'lucide-react'
 
 const items = [
   { id: 'tasks', label: 'Tasks', Icon: CheckSquare },
+  { id: 'pdf-chat', label: 'PDF Chat', Icon: FileText },
   { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
   { id: 'settings', label: 'Settings', Icon: Settings },
 ]
